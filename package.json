@@ -1,0 +1,21 @@
+{
+  "name": "cc-aiguide",
+  "private": true,
+  "description": "社内AI導入スターターキット（商品ファイル・作成スクリプト・ガイドライン作成ツール）",
+  "scripts": {
+    "build:tool": "node tool/build.js",
+    "build:default-guideline": "node tool/make-default.js",
+    "test:tool": "LANG=C.UTF-8 LC_ALL=C.UTF-8 node tool/test/e2e.js"
+  },
+  "dependencies": {
+    "docx": "^9.7.1"
+  },
+  "devDependencies": {
+    "@fontsource/noto-sans-jp": "^5.0.0",
+    "pptxgenjs": "^3.12.0",
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0",
+    "react-icons": "^5.0.0",
+    "sharp": "^0.33.0"
+  }
+}

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI利用ガイドライン作成ツール</title>
+<style>
+  :root { --navy:#12355B; --teal:#1A8C80; --amber:#F2A541; --red:#C0392B; --light:#EEF4F3; --ink:#1F2933; --muted:#5F6B76; --line:#D5DEDD; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Yu Gothic UI","Yu Gothic","游ゴシック","Hiragino Sans","Meiryo",sans-serif; color:var(--ink); background:#F5F8F8; line-height:1.7; }
+  header { background:var(--navy); color:#fff; padding:28px 32px 24px; }
+  header .kicker { font-size:13px; color:#A9C7E8; letter-spacing:.08em; }
+  header h1 { margin:4px 0 6px; font-size:26px; }
+  header p { margin:0; color:#DCE8F5; font-size:14px; }
+  .wrap { max-width:1180px; margin:0 auto; padding:24px 20px 60px; display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:24px; align-items:start; }
+  @media (max-width: 900px) { .wrap { grid-template-columns:1fr; } aside { position:static !important; } }
+  section.step { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px 22px; margin-bottom:18px; }
+  .step h2 { margin:0 0 4px; font-size:18px; color:var(--navy); display:flex; align-items:center; gap:10px; }
+  .step h2 .n { display:inline-flex; width:28px; height:28px; border-radius:50%; background:var(--teal); color:#fff; font-size:14px; align-items:center; justify-content:center; flex:none; }
+  .step > p.desc { margin:0 0 14px; color:var(--muted); font-size:13px; }
+  .q { margin:16px 0 0; }
+  .q > label.t, .q > .t { display:block; font-weight:700; font-size:14px; margin-bottom:6px; }
+  .q .hint { font-size:12px; color:var(--muted); margin:2px 0 8px; }
+  input[type=text], textarea { width:100%; font:inherit; font-size:14px; padding:9px 11px; border:1px solid #C7D2D1; border-radius:8px; background:#FFFDF5; }
+  input[type=text]:focus, textarea:focus { outline:2px solid var(--teal); outline-offset:1px; border-color:transparent; }
+  textarea { min-height:64px; resize:vertical; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width: 600px) { .grid2 { grid-template-columns:1fr; } }
+  .opts { display:grid; gap:8px; }
+  .opts.cols2 { grid-template-columns:1fr 1fr; }
+  .opts.cols4 { grid-template-columns:repeat(4,1fr); }
+  @media (max-width: 700px) { .opts.cols4, .opts.cols2 { grid-template-columns:1fr; } }
+  .opt { position:relative; }
+  .opt input { position:absolute; opacity:0; pointer-events:none; }
+  .opt label { display:block; border:1.5px solid #C7D2D1; border-radius:10px; padding:10px 12px; cursor:pointer; background:#fff; height:100%; font-size:13px; }
+  .opt label b { display:block; font-size:14px; color:var(--navy); }
+  .opt label small { color:var(--muted); display:block; margin-top:2px; }
+  .opt input:checked + label { border-color:var(--teal); background:#E8F5F3; box-shadow:0 0 0 1px var(--teal) inset; }
+  .opt input:focus-visible + label { outline:2px solid var(--navy); outline-offset:2px; }
+  .badge { display:inline-block; font-size:11px; font-weight:700; color:#fff; background:var(--amber); border-radius:999px; padding:0 8px; margin-left:6px; vertical-align:middle; }
+  .warn { border-radius:8px; padding:10px 12px; font-size:13px; margin-top:10px; background:#FDF1E0; border:1px solid #F3D3A3; }
+  .info { border-radius:8px; padding:10px 12px; font-size:13px; margin-top:10px; background:var(--light); border:1px solid #CFE0DE; }
+  .hidden { display:none !important; }
+  aside { position:sticky; top:16px; }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px 18px 20px; }
+  .panel h3 { margin:0 0 10px; font-size:16px; color:var(--navy); }
+  .level { border-radius:10px; padding:10px 12px; background:var(--navy); color:#fff; margin-bottom:12px; }
+  .level small { display:block; color:#A9C7E8; font-size:12px; }
+  .level b { font-size:20px; }
+  dl.sum { margin:0; font-size:13px; }
+  dl.sum dt { color:var(--muted); font-size:12px; margin-top:8px; }
+  dl.sum dd { margin:0; font-weight:700; }
+  button { font:inherit; cursor:pointer; border-radius:10px; }
+  .primary { width:100%; margin-top:16px; background:var(--teal); color:#fff; border:none; padding:14px; font-size:16px; font-weight:700; }
+  .primary:hover { background:#157568; }
+  .primary:disabled { background:#9DB8B4; cursor:wait; }
+  .ghost { background:none; border:none; color:var(--muted); font-size:12px; text-decoration:underline; margin-top:10px; padding:0; }
+  .status { font-size:13px; margin-top:10px; min-height:1.4em; }
+  .status.ok { color:var(--teal); font-weight:700; } .status.err { color:var(--red); font-weight:700; }
+  .privacy { font-size:12px; color:var(--muted); margin-top:12px; border-top:1px solid var(--line); padding-top:10px; }
+  footer { text-align:center; font-size:12px; color:var(--muted); padding:0 20px 30px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">社内AI導入スターターキット</div>
+  <h1>AI利用ガイドライン作成ツール</h1>
+  <p>質問に答えると、自社に合ったガイドライン（Wordファイル）ができます。所要時間は約5分です。分からない項目は空欄のままでOK。あとからWordで書き換えられます。</p>
+</header>
+
+<form class="wrap" id="form" autocomplete="off" onsubmit="return false">
+<main>
+  <section class="step">
+    <h2><span class="n">1</span>会社の情報</h2>
+    <p class="desc">空欄にした項目は、Wordファイルの中で黄色の【 】として残ります。</p>
+    <div class="grid2">
+      <div class="q"><label class="t" for="company">会社名</label><input type="text" id="company" name="company" placeholder="例：株式会社〇〇"></div>
+      <div class="q"><label class="t" for="dept">ガイドラインを管理する部署</label><input type="text" id="dept" name="dept" placeholder="例：総務部"></div>
+      <div class="q"><label class="t" for="contact">相談先・問題が起きたときの報告先</label><input type="text" id="contact" name="contact" placeholder="例：総務部 AI推進担当（内線123）"></div>
+      <div class="q"><label class="t" for="approver">承認者</label><input type="text" id="approver" name="approver" placeholder="例：代表取締役"></div>
+      <div class="q"><label class="t" for="date">施行日</label><input type="text" id="date" name="date" placeholder="例：2027年4月1日"></div>
+    </div>
+  </section>
+
+  <section class="step">
+    <h2><span class="n">2</span>使うAIのプラン</h2>
+    <p class="desc">ここで選んだプランによって、ルールの厳しさ（ガバナンスの段階）が決まります。</p>
+    <div class="q">
+      <div class="t">業務で使うAIの契約は、どれに近いですか？</div>
+      <div class="opts cols4" role="radiogroup">
+        <div class="opt"><input type="radio" name="plan" id="plan-free" value="free"><label for="plan-free"><b>個人向け 無料版</b><small>費用はかからないが、管理はほぼできない</small></label></div>
+        <div class="opt"><input type="radio" name="plan" id="plan-personal" value="personal"><label for="plan-personal"><b>個人向け 有料版</b><small>社員ごとに契約。管理は各自の設定頼み</small></label></div>
+        <div class="opt"><input type="radio" name="plan" id="plan-business" value="business" checked><label for="plan-business"><b>法人向けプラン</b><span class="badge">おすすめ</span><small>小規模向けのチーム・ビジネスプランなど</small></label></div>
+        <div class="opt"><input type="radio" name="plan" id="plan-enterprise" value="enterprise"><label for="plan-enterprise"><b>Enterpriseプラン</b><small>SSOや利用ログなどの管理機能あり</small></label></div>
+      </div>
+      <div class="warn hidden" id="warn-free">無料版は、入力した内容がAIの学習に使われる設定になっている場合があり、会社として管理することもできません。使う場合は、社員一人ひとりが「学習に使わない」設定にすることを条件にし、個人情報や機密情報は入力しないルールになります。費用をかけられる場合は、法人向けプランをおすすめします。</div>
+      <div class="info hidden" id="info-personal">個人向けのプランは、学習に使わない設定を社員本人がいつでも変えられるため、個人情報は伏せ字にするルールになります。</div>
+      <div class="info" id="info-business">多くの法人向けプランでは、入力した内容を学習に使わないことが契約（利用規約など）で定められています。契約前に、利用するサービスの最新の規約を確認してください。</div>
+    </div>
+    <div class="q">
+      <label class="t" for="tools">使うAIツールの名前</label>
+      <div class="hint">複数ある場合は、改行か「、」で区切ってください（6つまで）。</div>
+      <textarea id="tools" name="tools" placeholder="例：Microsoft Copilot&#10;ChatGPT"></textarea>
+    </div>
+  </section>
+
+  <section class="step">
+    <h2><span class="n">3</span>入力してよい情報</h2>
+    <p class="desc">ガイドラインの中で一番大事な部分です（第6条）。</p>
+    <div class="q" id="q-personal">
+      <div class="t">お客様や社員の氏名・連絡先などの個人情報は、どう扱いますか？</div>
+      <div class="opts cols2">
+        <div class="opt"><input type="radio" name="personal" id="personal-allow" value="allow" checked><label for="personal-allow"><b>業務に必要な範囲なら入力OK</b><small>伏せ字の手間がなく、活用が広がりやすい。法人向けプランが前提</small></label></div>
+        <div class="opt"><input type="radio" name="personal" id="personal-mask" value="mask"><label for="personal-mask"><b>伏せ字にしてから入力</b><small>「A様」「社員X」のように置き換える。より慎重なルール</small></label></div>
+      </div>
+    </div>
+    <div class="info hidden" id="info-personal-forced">個人向けのプランを選んだため、個人情報は「伏せ字にしてから入力」するルールになります。</div>
+    <div class="q" id="q-sensitive">
+      <div class="t">健康状態・病歴など、特に配慮が必要な個人情報は？</div>
+      <div class="hint">マイナンバーは、どちらを選んでも入力禁止になります。</div>
+      <div class="opts cols2">
+        <div class="opt"><input type="radio" name="sensitive" id="sensitive-prohibit" value="prohibit" checked><label for="sensitive-prohibit"><b>入力禁止</b><small>おすすめ</small></label></div>
+        <div class="opt"><input type="radio" name="sensitive" id="sensitive-approval" value="approval"><label for="sensitive-approval"><b>管理部署の許可があれば可</b><small>人事・労務などで必要な場合</small></label></div>
+      </div>
+    </div>
+    <div class="q">
+      <div class="t">取引先から預かった秘密情報（NDAの対象など）は？</div>
+      <div class="opts cols2">
+        <div class="opt"><input type="radio" name="nda" id="nda-prohibit" value="prohibit" checked><label for="nda-prohibit"><b>入力禁止</b><small>おすすめ</small></label></div>
+        <div class="opt"><input type="radio" name="nda" id="nda-contract" value="contract"><label for="nda-contract"><b>契約で認められていれば可</b><small>不明な場合は入力しない</small></label></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="step">
+    <h2><span class="n">4</span>運用のルール</h2>
+    <p class="desc">中小企業では、ルールを細かくしすぎないことが、使われるガイドラインのコツです。</p>
+    <div class="q"><label class="t" for="reviewer">AIで作った資料を社外に出す前に、確認する人</label><input type="text" id="reviewer" name="reviewer" placeholder="例：所属長"></div>
+    <div class="q">
+      <div class="t">業務委託先（外部のスタッフ）にも適用しますか？</div>
+      <div class="opts cols2">
+        <div class="opt"><input type="radio" name="contractors" id="contractors-no" value="no" checked><label for="contractors-no"><b>適用しない</b></label></div>
+        <div class="opt"><input type="radio" name="contractors" id="contractors-yes" value="yes"><label for="contractors-yes"><b>適用する</b></label></div>
+      </div>
+    </div>
+    <div class="q">
+      <div class="t">私物の端末（自宅のPC・スマートフォン）から使ってもいいですか？</div>
+      <div class="opts cols2">
+        <div class="opt"><input type="radio" name="byod" id="byod-no" value="no" checked><label for="byod-no"><b>不可</b><small>会社の端末からのみ</small></label></div>
+        <div class="opt"><input type="radio" name="byod" id="byod-yes" value="yes"><label for="byod-yes"><b>条件付きで可</b><small>会社が認めたアカウントでログインする</small></label></div>
+      </div>
+    </div>
+    <div class="q">
+      <div class="t">使い始める前の研修を必須にしますか？</div>
+      <div class="opts cols2">
+        <div class="opt"><input type="radio" name="training" id="training-yes" value="yes" checked><label for="training-yes"><b>必須にする</b><small>説明会への参加など</small></label></div>
+        <div class="opt"><input type="radio" name="training" id="training-no" value="no"><label for="training-no"><b>必須にしない</b><small>ガイドラインの確認だけで使える</small></label></div>
+      </div>
+    </div>
+    <div class="q">
+      <div class="t">ガイドラインを見直す頻度</div>
+      <div class="opts cols4" style="grid-template-columns:repeat(3,1fr)">
+        <div class="opt"><input type="radio" name="cycle" id="cycle-3" value="3か月"><label for="cycle-3"><b>3か月ごと</b></label></div>
+        <div class="opt"><input type="radio" name="cycle" id="cycle-6" value="半年" checked><label for="cycle-6"><b>半年ごと</b><span class="badge">おすすめ</span></label></div>
+        <div class="opt"><input type="radio" name="cycle" id="cycle-12" value="1年"><label for="cycle-12"><b>1年ごと</b></label></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<aside>
+  <div class="panel" aria-live="polite">
+    <h3>選んだ内容</h3>
+    <div class="level"><small>ガバナンスの段階</small><b id="level">② 標準型</b></div>
+    <dl class="sum" id="summary"></dl>
+    <button type="button" class="primary" id="generate">Wordファイルを作成する</button>
+    <div class="status" id="status"></div>
+    <button type="button" class="ghost" id="reset">入力内容をリセット</button>
+    <div class="privacy">このツールは、お使いのPCの中だけで動きます。入力した内容が外部に送信されることはありません。入力内容は、このPCのブラウザに一時的に保存されます。</div>
+  </div>
+</aside>
+</form>
+<footer>作成されるガイドラインは一般的な内容をもとにしたひな形です。法的な正確性を保証するものではありません。必要に応じて専門家にご確認ください。</footer>
+
+<script>/*__DOCX__*/</script>
+<script>/*__BUILDER__*/</script>
+<script>
+(function () {
+  "use strict";
+  const form = document.getElementById("form");
+  const KEY = "ai-guideline-tool-v1";
+  const $ = (id) => document.getElementById(id);
+
+  function read() {
+    const fd = new FormData(form);
+    const a = {};
+    for (const [k, v] of fd.entries()) a[k] = v;
+    return a;
+  }
+  function write(a) {
+    Object.entries(a).forEach(([k, v]) => {
+      const els = form.elements[k];
+      if (!els) return;
+      if (els instanceof RadioNodeList) {
+        els.forEach((el) => { if (el.type === "radio") el.checked = el.value === v; else el.value = v; });
+      } else els.value = v;
+    });
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+  function update() {
+    const a = read();
+    const n = GuidelineBuilder.normalize(a);
+    const isL1 = n.level === 1;
+    $("warn-free").classList.toggle("hidden", a.plan !== "free");
+    $("info-personal").classList.toggle("hidden", a.plan !== "personal");
+    $("info-business").classList.toggle("hidden", isL1);
+    $("q-personal").classList.toggle("hidden", isL1);
+    $("info-personal-forced").classList.toggle("hidden", !isL1);
+    $("q-sensitive").classList.toggle("hidden", n.personal !== "allow");
+    $("level").textContent = GuidelineBuilder.LEVEL_LABEL[n.level];
+    $("summary").innerHTML = GuidelineBuilder.summarize(a).slice(1)
+      .map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+    try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {}
+  }
+
+  async function generate() {
+    const btn = $("generate"), st = $("status");
+    btn.disabled = true; st.className = "status"; st.textContent = "作成しています…";
+    try {
+      const a = read();
+      const doc = GuidelineBuilder.build(docx, a);
+      const blob = await docx.Packer.toBlob(doc);
+      const name = (a.company || "").trim().replace(/[\\/:*?"<>|]/g, "") || "自社";
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url; link.download = `AI利用ガイドライン_${name}.docx`;
+      document.body.appendChild(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      st.className = "status ok"; st.textContent = "作成しました。ダウンロードしたWordファイルを開き、黄色の【 】を確認してください。";
+    } catch (e) {
+      console.error(e);
+      st.className = "status err"; st.textContent = "作成できませんでした。ブラウザを最新にするか、別のブラウザ（Edge・Chromeなど）でお試しください。";
+    } finally { btn.disabled = false; }
+  }
+
+  try { const saved = JSON.parse(localStorage.getItem(KEY) || "null"); if (saved) write(saved); } catch (e) {}
+  form.addEventListener("input", update);
+  form.addEventListener("change", update);
+  $("generate").addEventListener("click", generate);
+  $("reset").addEventListener("click", () => {
+    if (!confirm("入力内容をリセットしますか？")) return;
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    form.reset(); update(); $("status").textContent = "";
+  });
+  update();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>社内AI導入 30日ロードマップ</title>
+<link rel="stylesheet" href="../../node_modules/@fontsource/noto-sans-jp/400.css">
+<link rel="stylesheet" href="../../node_modules/@fontsource/noto-sans-jp/500.css">
+<link rel="stylesheet" href="../../node_modules/@fontsource/noto-sans-jp/700.css">
+<style>
+  @page { size: A4; margin: 0; }
+  :root { --navy:#12355B; --teal:#1A8C80; --amber:#F2A541; --red:#D9534F; --light:#EEF4F3; --ink:#1F2933; --muted:#5F6B76; --line:#D5DEDD; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Noto Sans JP", sans-serif; color:var(--ink); font-size:10.5pt; line-height:1.75; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .page { width:210mm; height:297mm; padding:20mm 18mm 16mm; position:relative; page-break-after:always; overflow:hidden; }
+  .page:last-child { page-break-after:auto; }
+  .foot { position:absolute; left:18mm; right:18mm; bottom:9mm; font-size:8pt; color:var(--muted); display:flex; justify-content:space-between; }
+  h1 { font-size:22pt; color:var(--navy); margin:0 0 4mm; line-height:1.35; font-weight:700; }
+  h2 { font-size:13pt; color:var(--navy); margin:7mm 0 2.5mm; font-weight:700; }
+  h3 { font-size:11pt; color:var(--teal); margin:4mm 0 1.5mm; font-weight:700; }
+  p { margin:0 0 2.5mm; }
+  .lead { font-size:11pt; color:var(--muted); margin-bottom:6mm; }
+  .eyebrow { display:inline-block; font-size:9pt; font-weight:700; color:#fff; background:var(--teal); border-radius:20px; padding:0.6mm 4mm; margin-bottom:3mm; letter-spacing:.05em; }
+  table { width:100%; border-collapse:collapse; font-size:9.5pt; margin:2mm 0 4mm; }
+  th { background:var(--navy); color:#fff; font-weight:700; text-align:left; padding:2mm 2.5mm; }
+  td { border-bottom:1px solid var(--line); padding:2mm 2.5mm; vertical-align:top; }
+  tr:nth-child(even) td { background:#F7FAFA; }
+  .file { display:inline-block; font-size:8.5pt; font-weight:700; color:var(--navy); background:var(--light); border:1px solid #C9D9D7; border-radius:4px; padding:0 2mm; white-space:nowrap; }
+  .box { border-radius:3mm; padding:4mm 5mm; margin:3mm 0 4mm; background:var(--light); }
+  .box.warn { background:#FDF1E0; }
+  .box.red { background:#FBE9E8; }
+  .box .t { font-weight:700; color:var(--navy); margin-bottom:1mm; }
+  ul { margin:0 0 2.5mm; padding-left:5mm; } li { margin-bottom:1mm; }
+  .check { list-style:none; padding-left:0; }
+  .check li { padding-left:7mm; position:relative; }
+  .check li::before { content:""; position:absolute; left:0; top:1.3mm; width:3.6mm; height:3.6mm; border:1.4px solid var(--teal); border-radius:1mm; background:#fff; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:4mm; }
+  .card { border:1px solid var(--line); border-radius:3mm; padding:3.5mm 4.5mm; background:#fff; }
+  .card .t { font-weight:700; color:var(--navy); font-size:10.5pt; margin-bottom:1mm; }
+  .tag { font-size:8pt; font-weight:700; border-radius:3px; padding:0 1.5mm; color:#fff; }
+  .tag.lite { background:var(--teal); } .tag.full { background:var(--navy); }
+  /* cover */
+  .cover { background:var(--navy); color:#fff; padding:0; }
+  .cover .inner { position:absolute; left:20mm; right:20mm; top:78mm; }
+  .cover .kicker { font-size:11pt; color:#A9C7E8; letter-spacing:.1em; margin-bottom:6mm; }
+  .cover h1 { color:#fff; font-size:34pt; line-height:1.3; margin-bottom:8mm; }
+  .cover .sub { font-size:13pt; color:#DCE8F5; }
+  .cover .band { position:absolute; left:20mm; right:20mm; bottom:28mm; display:flex; gap:3mm; }
+  .cover .band div { flex:1; background:rgba(255,255,255,.08); border-radius:2mm; padding:3mm 4mm; font-size:9pt; color:#DCE8F5; }
+  .cover .band b { display:block; color:var(--amber); font-size:15pt; line-height:1.3; }
+  .cover .foot { color:#A9C7E8; }
+  /* timeline */
+  .tl { display:grid; grid-template-columns:repeat(4,1fr); gap:3mm; margin:4mm 0 5mm; }
+  .tl .wk { border-radius:3mm; overflow:hidden; border:1px solid var(--line); }
+  .tl .wk .h { background:var(--teal); color:#fff; padding:2.5mm 3.5mm; }
+  .tl .wk:nth-child(1) .h { background:#2E6E9E; } .tl .wk:nth-child(2) .h { background:var(--navy); }
+  .tl .wk:nth-child(3) .h { background:var(--teal); } .tl .wk:nth-child(4) .h { background:#C9822A; }
+  .tl .h small { display:block; font-size:8pt; opacity:.9; }
+  .tl .h b { font-size:12pt; }
+  .tl .b { padding:3mm 3.5mm; font-size:9.5pt; line-height:1.9; }
+  .tl .b ul { padding-left:4mm; margin:0; }
+  .flow { display:flex; align-items:stretch; gap:2mm; margin:3mm 0 5mm; }
+  .flow .s { flex:1; text-align:center; background:var(--light); border-radius:3mm; padding:3mm 2mm; font-size:9pt; }
+  .flow .s b { display:block; font-size:11pt; color:var(--navy); }
+  .flow .arr { align-self:center; color:#9FB3B1; font-size:14pt; }
+  .weekhead { display:flex; align-items:center; gap:4mm; margin-bottom:5mm; }
+  .weekhead .num { width:22mm; height:22mm; border-radius:50%; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1; flex:none; }
+  .weekhead .num small { font-size:8pt; } .weekhead .num b { font-size:20pt; }
+  .weekhead h1 { margin:0; } .weekhead p { margin:0; color:var(--muted); }
+  .step { display:grid; grid-template-columns:9mm 1fr; gap:3mm; margin-bottom:3.5mm; }
+  .step .n { width:8mm; height:8mm; border-radius:50%; background:var(--navy); color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; font-size:10pt; margin-top:.5mm; }
+  .step .t { font-weight:700; color:var(--navy); font-size:11pt; }
+  .goal { border:1.5px solid var(--teal); border-radius:3mm; padding:3mm 5mm; margin-top:4mm; }
+  .goal .t { font-weight:700; color:var(--teal); }
+  .ph { background:#FFF2CC; padding:0 1mm; }
+</style>
+</head>
+<body>
+
+<!-- 1 Cover -->
+<section class="page cover">
+  <div class="inner">
+    <div class="kicker">社内AI導入スターターキット</div>
+    <h1>社内AI導入<br>30日ロードマップ</h1>
+    <div class="sub">AI推進担当に任命されたあなたが、<br>最初の1か月で迷わないための進め方ガイド</div>
+  </div>
+  <div class="band">
+    <div><b>4週間</b>準備から定着までの手順</div>
+    <div><b>5つ</b>すぐ使えるファイル</div>
+    <div><b>チェックリスト</b>やることを印刷して確認</div>
+  </div>
+  <div class="foot"><span>01_導入ロードマップ</span><span></span></div>
+</section>
+
+<!-- 2 How to use the kit -->
+<section class="page">
+  <span class="eyebrow">はじめに</span>
+  <h1>このキットの使い方</h1>
+  <p class="lead">「AIを使えるようにして」と言われても、何から始めればいいか分からない。このキットは、そんな担当者のために、社内でAIを使い始めるまでに必要な資料を一式そろえたものです。</p>
+
+  <h2>キットの中身</h2>
+  <table>
+    <tr><th style="width:30%">ファイル</th><th>何に使うか</th><th style="width:15%">使う時期</th></tr>
+    <tr><td><span class="file">01 導入ロードマップ</span><br><span class="tag full">フル</span></td><td>この資料です。4週間の進め方と、各ファイルを使うタイミングを案内します。</td><td>最初に読む</td></tr>
+    <tr><td><span class="file">02 部署別プロンプト集</span><br><span class="tag lite">ライト</span> <span class="tag full">フル</span></td><td>部署別に50本の、コピーしてすぐ使えるAIへの指示文です。社員に配ります。</td><td>3週目</td></tr>
+    <tr><td><span class="file">03 AI利用ガイドライン</span><br><span class="tag lite">ライト</span> <span class="tag full">フル</span></td><td>社内ルールのひな形です。黄色の【 】を埋めて、自社のルールにします。</td><td>2週目</td></tr>
+    <tr><td><span class="file">04 社内説明会スライド</span><br><span class="tag full">フル</span></td><td>30分の説明会用のスライドです。ノート欄に台本が入っています。</td><td>3週目</td></tr>
+    <tr><td><span class="file">05 効果測定シート</span><br><span class="tag full">フル</span></td><td>AIで節約できた時間を記録・集計し、報告用の文章まで自動で作ります。</td><td>3〜4週目</td></tr>
+    <tr><td><span class="file">06 社内アンケート</span><br><span class="tag full">フル</span></td><td>導入前と1か月後の、社員の意識調査に使う質問のひな形です。</td><td>1週目・4週目</td></tr>
+  </table>
+
+  <h2>4週間の流れ</h2>
+  <div class="flow">
+    <div class="s"><b>1週目</b>準備する</div><div class="arr">▶</div>
+    <div class="s"><b>2週目</b>ルールを作る</div><div class="arr">▶</div>
+    <div class="s"><b>3週目</b>社内に広める</div><div class="arr">▶</div>
+    <div class="s"><b>4週目</b>定着させる</div>
+  </div>
+  <div class="box">
+    <div class="t">進め方のコツ</div>
+    最初から完璧を目指さないことが大切です。まずは小さく始めて、使いながらルールや使い方を見直していきましょう。このロードマップは、担当者が<b>週に数時間</b>の作業で進められるように作っています。
+  </div>
+  <div class="foot"><span>社内AI導入 30日ロードマップ</span><span>2</span></div>
+</section>
+
+<!-- 3 Overview schedule -->
+<section class="page">
+  <span class="eyebrow">全体像</span>
+  <h1>30日間のスケジュール</h1>
+  <p class="lead">各週の主な作業と、使うファイルです。会社の状況に合わせて、期間は前後してかまいません。</p>
+  <div class="tl">
+    <div class="wk"><div class="h"><small>1〜7日目</small><b>準備する</b></div><div class="b"><ul><li>目的を決める</li><li>現状を調べる</li><li>ツールを決める</li><li>経営層と合意</li></ul></div></div>
+    <div class="wk"><div class="h"><small>8〜14日目</small><b>ルールを作る</b></div><div class="b"><ul><li>ガイドライン作成</li><li>承認を得る</li><li>アカウント準備</li><li>先行部署を決める</li></ul></div></div>
+    <div class="wk"><div class="h"><small>15〜21日目</small><b>社内に広める</b></div><div class="b"><ul><li>説明会を開く</li><li>プロンプト集配布</li><li>記録シートを共有</li><li>質問窓口を作る</li></ul></div></div>
+    <div class="wk"><div class="h"><small>22〜30日目</small><b>定着させる</b></div><div class="b"><ul><li>記録を呼びかけ</li><li>好事例を共有</li><li>アンケート実施</li><li>経営層に報告</li></ul></div></div>
+  </div>
+  <h2>担当者の作業時間の目安</h2>
+  <table>
+    <tr><th style="width:10%">週</th><th>主な作業</th><th style="width:22%">使うファイル</th><th style="width:16%">作業時間</th></tr>
+    <tr><td>1週目</td><td>目的の整理、アンケートの実施、ツールの比較、経営層との打ち合わせ</td><td><span class="file">06</span></td><td>3〜4時間</td></tr>
+    <tr><td>2週目</td><td>ガイドラインの記入、関係部署の確認、承認、アカウントの準備</td><td><span class="file">03</span></td><td>4〜5時間</td></tr>
+    <tr><td>3週目</td><td>スライドの調整、説明会の開催、プロンプト集と記録シートの配布</td><td><span class="file">02</span> <span class="file">04</span> <span class="file">05</span></td><td>3〜4時間</td></tr>
+    <tr><td>4週目</td><td>記録の呼びかけ、事例の共有、アンケート、報告書の作成</td><td><span class="file">05</span> <span class="file">06</span></td><td>2〜3時間</td></tr>
+  </table>
+  <p style="font-size:8.5pt;color:var(--muted)">※作業時間は、従業員30〜100名程度の会社を想定した目安です。承認にかかる期間は含みません。</p>
+  <div class="foot"><span>社内AI導入 30日ロードマップ</span><span>3</span></div>
+</section>
+
+<!-- 4 Week 1 -->
+<section class="page">
+  <div class="weekhead"><div class="num" style="background:#2E6E9E"><small>WEEK</small><b>1</b></div><div><h1>準備する</h1><p>1〜7日目 ｜ 目的・現状・ツールをはっきりさせる</p></div></div>
+
+  <div class="step"><div class="n">1</div><div><div class="t">導入の目的を一文で決める</div>
+  <p>目的があいまいだと、あとで「効果はあったの？」と聞かれたときに答えられません。次の例を参考に、一文で書いてみましょう。</p>
+  <div class="box" style="margin:1mm 0 0">例：「メールや資料作成などの定型業務の時間を減らし、お客様対応に使える時間を増やす」<br>例：「社員が個人で無料のAIを使っている状態をやめ、安全に使える環境を整える」</div></div></div>
+
+  <div class="step"><div class="n">2</div><div><div class="t">社員の現状を調べる</div>
+  <p><span class="file">06 社内アンケート</span>の「導入前アンケート」を使い、AIの利用状況や不安を調べます。<b>すでに個人でAIを使っている社員がどれくらいいるか</b>は、ルール作りの大事な判断材料になります。</p></div></div>
+
+  <div class="step"><div class="n">3</div><div><div class="t">使うAIツールを決める</div>
+  <p>次の観点で比較します。迷ったら、すでに会社で使っているサービス（Microsoft 365やGoogle Workspaceなど）に付いているAIから検討すると、導入がスムーズです。</p>
+  <table style="margin-top:1mm">
+    <tr><th style="width:32%">確認する観点</th><th>確認すること</th></tr>
+    <tr><td>入力した情報の扱い</td><td>入力した内容がAIの学習に使われない設定になっているか（法人向けプランか）</td></tr>
+    <tr><td>管理機能</td><td>社員のアカウントを会社で発行・停止できるか</td></tr>
+    <tr><td>今の環境との相性</td><td>社内で使っているメールや文書のツールと連携できるか</td></tr>
+    <tr><td>費用</td><td>1人あたりの月額と、最初に使う人数での総額</td></tr>
+  </table>
+  <p style="font-size:8.5pt;color:var(--muted)">※サービスの内容や料金は頻繁に変わります。必ず各社の最新の公式情報を確認してください。</p></div></div>
+
+  <div class="step"><div class="n">4</div><div><div class="t">経営層と合意する</div>
+  <p>目的、使うツール、費用、スケジュールの4点を1枚にまとめて、承認を得ます。<b>「1か月後に効果を報告する」</b>と約束しておくと、試験的な導入として承認されやすくなります。</p></div></div>
+
+  <div class="goal"><div class="t">1週目のゴール</div>目的・ツール・スケジュールについて、経営層の了承が得られている</div>
+  <div class="foot"><span>社内AI導入 30日ロードマップ</span><span>4</span></div>
+</section>
+
+<!-- 5 Week 2 -->
+<section class="page">
+  <div class="weekhead"><div class="num" style="background:var(--navy)"><small>WEEK</small><b>2</b></div><div><h1>ルールを作る</h1><p>8〜14日目 ｜ 安全に使うための決まりを用意する</p></div></div>
+
+  <div class="step"><div class="n">1</div><div><div class="t">ガイドラインのひな形を埋める</div>
+  <p><span class="file">03 AI利用ガイドライン</span>の黄色の【 】を、自社の内容に書き換えます。全部を一度に決めようとせず、次の順番で進めると効率的です。</p>
+  <table style="margin-top:1mm">
+    <tr><th style="width:14%">優先度</th><th style="width:34%">条文</th><th>決めること</th></tr>
+    <tr><td><b style="color:var(--red)">最優先</b></td><td>第4条 利用を認めるAIツール</td><td>1週目で決めたツール名、使える人、使い方</td></tr>
+    <tr><td><b style="color:var(--red)">最優先</b></td><td>第6条 入力してはいけない情報</td><td>自社にとっての「重要な機密情報」の具体例（設計情報、顧客リストなど）</td></tr>
+    <tr><td><b style="color:#C9822A">高</b></td><td>第11条 問題が起きたときの対応</td><td>報告先の部署・連絡先</td></tr>
+    <tr><td>通常</td><td>そのほかの条文</td><td>管理部署、確認する人（所属長など）、見直しの頻度</td></tr>
+  </table></div></div>
+
+  <div class="step"><div class="n">2</div><div><div class="t">関係部署に確認し、承認を得る</div>
+  <p>就業規則や情報セキュリティ規程と矛盾がないか、関係部署（人事、情報システムなど）に確認してもらいます。必要に応じて、弁護士や社会保険労務士などの専門家にも相談してください。</p></div></div>
+
+  <div class="step"><div class="n">3</div><div><div class="t">アカウントを準備する</div>
+  <p>最初に使う人の分のアカウントを発行し、ログイン方法の案内を用意します。<b>入力内容が学習に使われない設定になっているか</b>を、管理画面で必ず確認してください。</p></div></div>
+
+  <div class="step"><div class="n">4</div><div><div class="t">先行して使う部署を決める（おすすめ）</div>
+  <p>いきなり全社で始めるより、AIに前向きな1〜2部署で先に始めるほうが、うまくいく使い方や、ルールの改善点が見つかりやすくなります。</p></div></div>
+
+  <div class="box warn"><div class="t">ルールは「厳しすぎない」ことも大切</div>禁止事項ばかりのルールにすると、社員はAIを使わなくなるか、会社に隠れて無料のAIを使うようになります。「これなら使っていい」をはっきり示すことが、結果として安全につながります。</div>
+  <div class="goal"><div class="t">2週目のゴール</div>ガイドラインが承認され、最初に使う人のアカウントが準備できている</div>
+  <div class="foot"><span>社内AI導入 30日ロードマップ</span><span>5</span></div>
+</section>
+
+<!-- 6 Week 3 -->
+<section class="page">
+  <div class="weekhead"><div class="num" style="background:var(--teal)"><small>WEEK</small><b>3</b></div><div><h1>社内に広める</h1><p>15〜21日目 ｜ ルールと使い方を伝えて、使い始めてもらう</p></div></div>
+
+  <div class="step"><div class="n">1</div><div><div class="t">説明会の準備をする</div>
+  <p><span class="file">04 社内説明会スライド</span>の【 】を書き換えます。特に次の4か所は必ず自社の内容にしてください。</p>
+  <ul class="check"><li>使えるツールの表（スライド8）</li><li>報告先（スライド11とまとめ）</li><li>部署別の活用例の「自社の事例」（スライド14）</li><li>導入スケジュール（スライド17）</li></ul></div></div>
+
+  <div class="step"><div class="n">2</div><div><div class="t">説明会を開く（30分）</div>
+  <p>ノート欄の台本を読めば、AIに詳しくなくても説明できます。<b>実演（スライド15）</b>は、できれば実際の画面を見せてください。「本当にこんなに早いのか」と実感してもらうことが、使い始めるきっかけになります。</p>
+  <p>参加できなかった社員のために、録画やスライドの共有も準備しておきましょう。</p></div></div>
+
+  <div class="step"><div class="n">3</div><div><div class="t">プロンプト集と記録シートを配る</div>
+  <p>説明会の直後に、次の3つを社内の共有フォルダなどで配ります。</p>
+  <ul><li><span class="file">03 AI利用ガイドライン</span>（承認済みのもの）と、別紙1の「利用前チェックリスト」</li>
+  <li><span class="file">02 部署別プロンプト集</span>：まずは自分の部署のプロンプトを1つ試してもらう</li>
+  <li><span class="file">05 効果測定シート</span>：最初に設定シートの部署名などを自社に合わせてから共有する</li></ul></div></div>
+
+  <div class="step"><div class="n">4</div><div><div class="t">質問の窓口を作る</div>
+  <p>社内チャットに「AI活用の相談」のような場所を作ると、質問が集まりやすくなります。よくある質問は、ガイドラインの別紙2（Q&A）に追加していきましょう。</p></div></div>
+
+  <div class="goal"><div class="t">3週目のゴール</div>対象の社員が説明を受け、プロンプト集を使って最初の1回を試している</div>
+  <div class="foot"><span>社内AI導入 30日ロードマップ</span><span>6</span></div>
+</section>
+
+<!-- 7 Week 4 -->
+<section class="page">
+  <div class="weekhead"><div class="num" style="background:#C9822A"><small>WEEK</small><b>4</b></div><div><h1>定着させる</h1><p>22〜30日目 ｜ 使い続けてもらい、効果を報告する</p></div></div>
+
+  <div class="step"><div class="n">1</div><div><div class="t">記録を呼びかける</div>
+  <p>記録は、放っておくと忘れられます。週に1回、社内チャットで呼びかけましょう。</p>
+  <div class="box" style="margin:1mm 0 0">呼びかけの例：「今週AIを使った方は、効果測定シートに1行だけ記録をお願いします（1分で終わります）。うまくいった使い方は、ひとことメモに書いてもらえると、みんなの参考になります！」</div></div></div>
+
+  <div class="step"><div class="n">2</div><div><div class="t">良い使い方を共有する</div>
+  <p>効果測定シートの「ひとことメモ」から、うまくいった使い方を拾って紹介します。<b>同じ社内の人の成功例</b>は、どんな説明よりも「使ってみよう」と思わせる力があります。効果の大きかった使い方は、プロンプト集に追加していきましょう。</p></div></div>
+
+  <div class="step"><div class="n">3</div><div><div class="t">1か月後のアンケートをとる</div>
+  <p><span class="file">06 社内アンケート</span>の「1か月後アンケート」で、使ってみた感想、困ったこと、ルールの分かりやすさを聞きます。導入前のアンケートと比べると、変化が見えます。</p></div></div>
+
+  <div class="step"><div class="n">4</div><div><div class="t">経営層に報告する</div>
+  <p>効果測定シートの集計シートにある<b>「報告用の一文」</b>とグラフを使えば、報告書はすぐに作れます。次の3点を入れると、継続や拡大の判断がしやすくなります。</p>
+  <ul><li>数字の成果（記録件数、節約時間、金額換算）</li><li>社員の声（アンケートやひとことメモから）</li><li>次の3か月でやること（対象部署の拡大、ルールの見直しなど）</li></ul></div></div>
+
+  <div class="goal"><div class="t">4週目のゴール</div>1か月の効果を数字と社員の声で報告し、次の3か月の計画について了承を得ている</div>
+  <div class="foot"><span>社内AI導入 30日ロードマップ</span><span>7</span></div>
+</section>
+
+<!-- 8 After 30 days + pitfalls -->
+<section class="page">
+  <span class="eyebrow">31日目以降</span>
+  <h1>定着させ、広げていくために</h1>
+  <div class="grid2">
+    <div class="card"><div class="t">毎月やること</div><ul style="margin:0"><li>効果測定シートの集計を確認する</li><li>良い使い方を1つ以上紹介する</li><li>寄せられた質問をQ&Aに追加する</li></ul></div>
+    <div class="card"><div class="t">3か月ごとにやること</div><ul style="margin:0"><li>ガイドラインを見直す（ツールや法令の変化）</li><li>使える部署や人の範囲を広げるか判断する</li><li>経営層に効果を報告する</li></ul></div>
+  </div>
+
+  <h2>よくあるつまずきと対策</h2>
+  <table>
+    <tr><th style="width:30%">よくあるつまずき</th><th>対策</th></tr>
+    <tr><td><b>説明会のあと、誰も使わない</b></td><td>「まずはこの1本」と、部署ごとにおすすめのプロンプトを1つ指定する。最初の1回のハードルを下げることが大切です。</td></tr>
+    <tr><td><b>記録が集まらない</b></td><td>週1回の呼びかけに加え、記録を見て紹介する（記録した人の使い方が紹介される）流れを作る。</td></tr>
+    <tr><td><b>「入力していいか分からない」という質問が多い</b></td><td>ガイドライン第6条の例を、自社の具体的な情報で増やす。迷う例をQ&Aに追加する。</td></tr>
+    <tr><td><b>ルールが厳しすぎて使われない</b></td><td>「条件付きでOK」の範囲を見直す。禁止より「こうすれば使える」を示す。</td></tr>
+    <tr><td><b>経営層が効果を疑っている</b></td><td>節約時間の数字に加えて、「どんな業務が、どう変わったか」の具体例を2〜3個添える。</td></tr>
+    <tr><td><b>AIの間違いをそのまま使ってしまった</b></td><td>第11条に沿って報告を受け、原因を共有する。誰かを責めるのではなく、チェックの手順を見直す機会にする。</td></tr>
+  </table>
+  <div class="box red"><div class="t">情報漏えいの不安が大きい場合</div>最初は「公開されている情報」と「社内向けの一般的な情報」だけを扱うように範囲を絞って始め、慣れてきたら段階的に広げる方法もあります。</div>
+  <div class="foot"><span>社内AI導入 30日ロードマップ</span><span>8</span></div>
+</section>
+
+<!-- 9 Checklist -->
+<section class="page">
+  <span class="eyebrow">印刷用</span>
+  <h1>30日間のチェックリスト</h1>
+  <p class="lead">終わった項目にチェックを入れていきましょう。</p>
+  <div class="grid2">
+    <div class="card"><div class="t">1週目　準備する</div><ul class="check" style="margin:0">
+      <li>導入の目的を一文で決めた</li><li>導入前アンケートを実施した</li><li>使うAIツールを比較して決めた</li><li>入力内容が学習に使われない設定を確認した</li><li>経営層の了承を得た</li></ul></div>
+    <div class="card"><div class="t">2週目　ルールを作る</div><ul class="check" style="margin:0">
+      <li>ガイドラインの第4条・第6条を埋めた</li><li>報告先（第11条）を決めた</li><li>関係部署の確認を受けた</li><li>ガイドラインの承認を得た</li><li>アカウントを準備した</li></ul></div>
+    <div class="card"><div class="t">3週目　社内に広める</div><ul class="check" style="margin:0">
+      <li>スライドの【 】を書き換えた</li><li>説明会を開いた</li><li>欠席者向けに録画・資料を共有した</li><li>ガイドライン・プロンプト集・記録シートを配った</li><li>質問の窓口を作った</li></ul></div>
+    <div class="card"><div class="t">4週目　定着させる</div><ul class="check" style="margin:0">
+      <li>記録を呼びかけた（週1回）</li><li>良い使い方を紹介した</li><li>1か月後アンケートを実施した</li><li>経営層に報告した</li><li>次の3か月の計画を決めた</li></ul></div>
+  </div>
+  <h2>メモ</h2>
+  <div style="border:1px solid var(--line); border-radius:3mm; height:52mm; background:repeating-linear-gradient(#fff 0, #fff 8.5mm, #E3EAE9 8.5mm, #E3EAE9 8.8mm);"></div>
+  <p style="font-size:8pt;color:var(--muted);margin-top:5mm">※本資料は、一般的な中小企業を想定した進め方の例です。AIサービスの仕様や関係法令は変わることがあるため、最新の情報を確認したうえで、各社の判断と責任のもとでご利用ください。</p>
+  <div class="foot"><span>社内AI導入 30日ロードマップ</span><span>9</span></div>
+</section>
+
+</body>
+</html>
